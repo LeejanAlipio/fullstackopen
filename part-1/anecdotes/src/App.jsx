@@ -1,9 +1,5 @@
 import { useState } from "react";
 
-const Button = ({ onClick, name }) => {
-  return <button onClick={onClick}>{name}</button>;
-};
-
 const App = () => {
   const anecdotes = [
     "If it hurts, do it more often.",
@@ -18,6 +14,7 @@ const App = () => {
 
   const [selected, setSelected] = useState(0);
   const [votes, setVotes] = useState(new Array(anecdotes.length).fill(0));
+  console.log(selected);
   console.log(votes);
 
   const handleRandomAnecdote = () => {
@@ -26,27 +23,28 @@ const App = () => {
   };
 
   const handleVote = () => {
-    const copy = [...votes];
-    copy[selected] += 1;
-    setVotes(copy);
+    const votesCopy = [...votes];
+    votesCopy[selected] += 1;
+    setVotes(votesCopy);
   };
 
   const highestAnecdoteVotes = votes.indexOf(Math.max(...votes));
+  console.log(highestAnecdoteVotes);
 
   return (
     <>
-      <h2>Anecdote of the Day</h2>
+      <h2>Anecdote of the day.</h2>
       <div>{anecdotes[selected]}</div>
-      <p>Has {votes[selected]} votes</p>
-      <Button onClick={handleRandomAnecdote} name="Random Quote" />
-      <Button onClick={handleVote} name="Vote" />
-      <h2>Anecdote with the MOST votes</h2>
+      <p>has {votes[selected]} votes</p>
+      <button onClick={handleVote}>Vote</button>
+      <button onClick={handleRandomAnecdote}>Next Anecdote</button>
+      <h2>Anecdote with the most votes</h2>
       {votes[highestAnecdoteVotes] === 0 ? (
-        <p>No votes</p>
+        <p>No Anecdote has been voted.</p>
       ) : (
         <>
-          <div>{anecdotes[highestAnecdoteVotes]}</div>
-          <p>Has {votes[highestAnecdoteVotes]} votes</p>
+          <p>{anecdotes[highestAnecdoteVotes]}</p>
+          <p>has {votes[highestAnecdoteVotes]} votes</p>
         </>
       )}
     </>
