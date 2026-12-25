@@ -13,18 +13,30 @@ const App = () => {
 
   const addNewPerson = (e) => {
     e.preventDefault();
-    if (persons.some((person) => person.name === newPerson)) {
+
+    const trimmedName = newPerson.trim();
+    if (!trimmedName) {
+      alert("Name cannot be blank!");
+      return;
+    }
+
+    const alreadyExist = persons.some(
+      ({ name }) => name.toLowerCase() === trimmedName.toLowerCase(),
+    );
+    if (alreadyExist) {
       alert(`${newPerson} is already added to the phonebook`);
       return;
     }
+
     setPersons([...persons, { name: newPerson }]);
+    setNewPerson("");
   };
 
   return (
     <>
       <h2>Phonebook</h2>
 
-      <form action="" onSubmit={addNewPerson}>
+      <form onSubmit={addNewPerson}>
         <label htmlFor="">
           Name{" "}
           <input
