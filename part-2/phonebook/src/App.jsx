@@ -11,6 +11,11 @@ const App = () => {
   const [persons, setPersons] = useState(personsList);
   const [name, setName] = useState("");
   const [number, setNumber] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredPersons = persons.filter((person) =>
+    person.name.toLowerCase().includes(searchQuery.toLowerCase()),
+  );
 
   const addNewPerson = (e) => {
     e.preventDefault();
@@ -45,10 +50,7 @@ const App = () => {
       return;
     }
 
-    setPersons([
-      ...persons,
-      { name: trimmedName, number: trimmedNumber },
-    ]);
+    setPersons([...persons, { name: trimmedName, number: trimmedNumber }]);
     setName("");
     setNumber("");
   };
@@ -56,7 +58,12 @@ const App = () => {
   return (
     <>
       <h2>Phonebook</h2>
+      <label>
+        Search:{" "}
+        <input type="search" onChange={(e) => setSearchQuery(e.target.value)} />
+      </label>
 
+      <h2>Add a new person</h2>
       <form onSubmit={addNewPerson}>
         <label>
           Name{": "}
@@ -76,18 +83,22 @@ const App = () => {
           />
         </label>
         <br />
-        <button type="submit">Add new person</button>
+        <button type="submit">Add</button>
       </form>
 
       <h2>Numbers</h2>
       <div>
-        {persons.map((person) => (
-          <p key={person.id}>
-            <strong>
-              {person.name} : {person.number}
-            </strong>
-          </p>
-        ))}
+        {filteredPersons.length > 0 ? (
+          filteredPersons.map((person) => (
+            <p key={person.id}>
+              <strong>
+                {person.name} : {person.number}
+              </strong>
+            </p>
+          ))
+        ) : (
+          <p>No such person exist</p>
+        )}
       </div>
       <hr />
       <p>
