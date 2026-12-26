@@ -50,7 +50,9 @@ const App = () => {
       return;
     }
 
-    setPersons([...persons, { name: trimmedName, number: trimmedNumber, id: persons.length + 1 }]);
+    const nextId = Math.max(...persons.map(person => person.id), 0) + 1;
+
+    setPersons([...persons, { name: trimmedName, number: trimmedNumber, id: nextId }]);
     setName("");
     setNumber("");
   };
@@ -60,7 +62,7 @@ const App = () => {
       <h2>Phonebook</h2>
       <label>
         Search:{" "}
-        <input type="search" onChange={(e) => setSearchQuery(e.target.value)} />
+        <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
       </label>
 
       <h2>Add a new person</h2>
