@@ -7,6 +7,60 @@ const personsList = [
   { name: "Mary Poppendieck", number: "39-23-6423122", id: 4 },
 ];
 
+const SearchList = ({ onChange, searchValue }) => {
+  return (
+    <label>
+      Search: <input type="search" value={searchValue} onChange={onChange} />
+    </label>
+  );
+};
+
+const PersonForm = ({
+  name,
+  number,
+  onNameChange,
+  onNumberChange,
+  onSubmit,
+}) => {
+  return (
+    <form onSubmit={onSubmit}>
+      <label>
+        Name{": "}
+        <input type="text" value={name} onChange={onNameChange} />
+      </label>
+      <br />
+      <label>
+        Phone Number{": "}
+        <input type="text" value={number} onChange={onNumberChange} />
+      </label>
+      <br />
+      <button type="submit">Add</button>
+    </form>
+  );
+};
+
+const PersonList = ({ persons }) => {
+  return (
+    <>
+      {persons.length > 0 ? (
+        persons.map((person) => <Person key={person.id} {...person} />)
+      ) : (
+        <p>No such person exists.</p>
+      )}
+    </>
+  );
+};
+
+const Person = ({ name, number }) => {
+  return (
+    <p>
+      <strong>
+        {name} : {number}
+      </strong>
+    </p>
+  );
+};
+
 const App = () => {
   const [persons, setPersons] = useState(personsList);
   const [name, setName] = useState("");
@@ -50,9 +104,12 @@ const App = () => {
       return;
     }
 
-    const nextId = Math.max(...persons.map(person => person.id), 0) + 1;
+    const nextId = Math.max(...persons.map((person) => person.id), 0) + 1;
 
-    setPersons([...persons, { name: trimmedName, number: trimmedNumber, id: nextId }]);
+    setPersons([
+      ...persons,
+      { name: trimmedName, number: trimmedNumber, id: nextId },
+    ]);
     setName("");
     setNumber("");
   };
@@ -60,52 +117,24 @@ const App = () => {
   return (
     <>
       <h2>Phonebook</h2>
-      <label>
-        Search:{" "}
-        <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
-      </label>
+      <SearchList
+        onChange={(e) => setSearchQuery(e.target.value)}
+        searchValue={searchQuery}
+      />
 
       <h2>Add a new person</h2>
-      <form onSubmit={addNewPerson}>
-        <label>
-          Name{": "}
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </label>
-        <br />
-        <label>
-          Phone Number{": "}
-          <input
-            type="text"
-            value={number}
-            onChange={(e) => setNumber(e.target.value)}
-          />
-        </label>
-        <br />
-        <button type="submit">Add</button>
-      </form>
+      <PersonForm
+        name={name}
+        number={number}
+        onNameChange={(e) => setName(e.target.value)}
+        onNumberChange={(e) => setNumber(e.target.value)}
+        onSubmit={addNewPerson}
+      />
 
       <h2>Numbers</h2>
       <div>
-        {filteredPersons.length > 0 ? (
-          filteredPersons.map((person) => (
-            <p key={person.id}>
-              <strong>
-                {person.name} : {person.number}
-              </strong>
-            </p>
-          ))
-        ) : (
-          <p>No such person exist</p>
-        )}
+        <PersonList persons={filteredPersons} />
       </div>
-      <hr />
-      <p>
-        Debug: {name} : {number}
-      </p>
     </>
   );
 };
