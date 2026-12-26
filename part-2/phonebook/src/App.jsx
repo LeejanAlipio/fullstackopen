@@ -3,33 +3,52 @@ import { useState } from "react";
 const personsList = [
   {
     name: "Arto Hellas",
+    phoneNumber: "09278611098",
   },
 ];
 
 const App = () => {
   const [persons, setPersons] = useState(personsList);
-  const [newPerson, setNewPerson] = useState("Lee");
-  console.log(newPerson);
+  const [name, setNewName] = useState("Lee");
+  const [phoneNumber, setPhoneNumber] = useState("");
 
   const addNewPerson = (e) => {
     e.preventDefault();
 
-    const trimmedName = newPerson.trim();
+    const trimmedName = name.trim();
+    const trimmedPhoneNumber = phoneNumber.trim();
+
     if (!trimmedName) {
       alert("Name cannot be blank!");
       return;
     }
 
-    const alreadyExist = persons.some(
-      ({ name }) => name.toLowerCase() === trimmedName.toLowerCase(),
-    );
-    if (alreadyExist) {
-      alert(`${newPerson} is already added to the phonebook`);
+    if (!trimmedPhoneNumber) {
+      alert("Phone number cannot be blank");
       return;
     }
 
-    setPersons([...persons, { name: newPerson }]);
-    setNewPerson("");
+    const nameAlreadyExist = persons.some(
+      ({ name }) => name.toLowerCase() === trimmedName.toLowerCase(),
+    );
+    const phoneNumberAlreadyExist = persons.some(
+      ({ phoneNumber }) =>
+        phoneNumber === trimmedPhoneNumber,
+    );
+
+    if (nameAlreadyExist) {
+      alert(`${trimmedName} is already added to the phonebook`);
+      return;
+    }
+
+    if (phoneNumberAlreadyExist) {
+      alert(`${phoneNumber} is already added to the phonebook`);
+      return;
+    }
+
+    setPersons([...persons, { name: trimmedName, phoneNumber: trimmedPhoneNumber }]);
+    setNewName("");
+    setPhoneNumber("");
   };
 
   return (
@@ -37,14 +56,24 @@ const App = () => {
       <h2>Phonebook</h2>
 
       <form onSubmit={addNewPerson}>
-        <label htmlFor="">
-          Name{" "}
+        <label>
+          Name{": "}
           <input
             type="text"
-            value={newPerson}
-            onChange={(e) => setNewPerson(e.target.value)}
+            value={name}
+            onChange={(e) => setNewName(e.target.value)}
           />
         </label>
+        <br />
+        <label>
+          Phone Number{": "}
+          <input
+            type="text"
+            value={phoneNumber}
+            onChange={(e) => setPhoneNumber(e.target.value)}
+          />
+        </label>
+        <br />
         <button type="submit">Add new person</button>
       </form>
 
@@ -52,12 +81,16 @@ const App = () => {
       <div>
         {persons.map((person) => (
           <p key={person.name}>
-            <strong>{person.name}</strong>
+            <strong>
+              {person.name} : {person.phoneNumber}
+            </strong>
           </p>
         ))}
       </div>
       <hr />
-      <p>Debug: {newPerson}</p>
+      <p>
+        Debug: {name} : {phoneNumber}
+      </p>
     </>
   );
 };
