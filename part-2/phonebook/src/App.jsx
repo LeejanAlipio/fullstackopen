@@ -1,29 +1,29 @@
 import { useState } from "react";
 
 const personsList = [
-  {
-    name: "Arto Hellas",
-    phoneNumber: "09278611098",
-  },
+  { name: "Arto Hellas", number: "040-123456", id: 1 },
+  { name: "Ada Lovelace", number: "39-44-5323523", id: 2 },
+  { name: "Dan Abramov", number: "12-43-234345", id: 3 },
+  { name: "Mary Poppendieck", number: "39-23-6423122", id: 4 },
 ];
 
 const App = () => {
   const [persons, setPersons] = useState(personsList);
-  const [name, setNewName] = useState("Lee");
-  const [phoneNumber, setPhoneNumber] = useState("");
+  const [name, setName] = useState("Lee");
+  const [number, setNumber] = useState("");
 
   const addNewPerson = (e) => {
     e.preventDefault();
 
     const trimmedName = name.trim();
-    const trimmedPhoneNumber = phoneNumber.trim();
+    const trimmedNumber = number.trim();
 
     if (!trimmedName) {
       alert("Name cannot be blank!");
       return;
     }
 
-    if (!trimmedPhoneNumber) {
+    if (!trimmedNumber) {
       alert("Phone number cannot be blank");
       return;
     }
@@ -31,9 +31,8 @@ const App = () => {
     const nameAlreadyExist = persons.some(
       ({ name }) => name.toLowerCase() === trimmedName.toLowerCase(),
     );
-    const phoneNumberAlreadyExist = persons.some(
-      ({ phoneNumber }) =>
-        phoneNumber === trimmedPhoneNumber,
+    const numberAlreadyExist = persons.some(
+      ({ number }) => number === trimmedNumber,
     );
 
     if (nameAlreadyExist) {
@@ -41,14 +40,17 @@ const App = () => {
       return;
     }
 
-    if (phoneNumberAlreadyExist) {
-      alert(`${phoneNumber} is already added to the phonebook`);
+    if (numberAlreadyExist) {
+      alert(`${trimmedNumber} is already added to the phonebook`);
       return;
     }
 
-    setPersons([...persons, { name: trimmedName, phoneNumber: trimmedPhoneNumber }]);
-    setNewName("");
-    setPhoneNumber("");
+    setPersons([
+      ...persons,
+      { name: trimmedName, number: trimmedNumber },
+    ]);
+    setName("");
+    setNumber("");
   };
 
   return (
@@ -61,7 +63,7 @@ const App = () => {
           <input
             type="text"
             value={name}
-            onChange={(e) => setNewName(e.target.value)}
+            onChange={(e) => setName(e.target.value)}
           />
         </label>
         <br />
@@ -69,8 +71,8 @@ const App = () => {
           Phone Number{": "}
           <input
             type="text"
-            value={phoneNumber}
-            onChange={(e) => setPhoneNumber(e.target.value)}
+            value={number}
+            onChange={(e) => setNumber(e.target.value)}
           />
         </label>
         <br />
@@ -82,14 +84,14 @@ const App = () => {
         {persons.map((person) => (
           <p key={person.name}>
             <strong>
-              {person.name} : {person.phoneNumber}
+              {person.name} : {person.number}
             </strong>
           </p>
         ))}
       </div>
       <hr />
       <p>
-        Debug: {name} : {phoneNumber}
+        Debug: {name} : {number}
       </p>
     </>
   );
