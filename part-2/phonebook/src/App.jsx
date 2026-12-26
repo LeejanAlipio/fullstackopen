@@ -68,7 +68,7 @@ const App = () => {
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredPersons = persons.filter((person) =>
-    person.name.toLowerCase().includes(searchQuery.toLowerCase()),
+    person.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),
   );
 
   const addNewPerson = (e) => {
