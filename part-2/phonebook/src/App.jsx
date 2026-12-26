@@ -50,7 +50,7 @@ const App = () => {
       return;
     }
 
-    setPersons([...persons, { name: trimmedName, number: trimmedNumber }]);
+    setPersons([...persons, { name: trimmedName, number: trimmedNumber, id: persons.length + 1 }]);
     setName("");
     setNumber("");
   };
