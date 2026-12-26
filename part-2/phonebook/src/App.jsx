@@ -9,7 +9,7 @@ const personsList = [
 
 const App = () => {
   const [persons, setPersons] = useState(personsList);
-  const [name, setName] = useState("Lee");
+  const [name, setName] = useState("");
   const [number, setNumber] = useState("");
 
   const addNewPerson = (e) => {
@@ -82,7 +82,7 @@ const App = () => {
       <h2>Numbers</h2>
       <div>
         {persons.map((person) => (
-          <p key={person.name}>
+          <p key={person.id}>
             <strong>
               {person.name} : {person.number}
             </strong>
