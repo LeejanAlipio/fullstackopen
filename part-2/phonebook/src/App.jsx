@@ -1,11 +1,5 @@
-import { useState } from "react";
-
-const personsList = [
-  { name: "Arto Hellas", number: "040-123456", id: 1 },
-  { name: "Ada Lovelace", number: "39-44-5323523", id: 2 },
-  { name: "Dan Abramov", number: "12-43-234345", id: 3 },
-  { name: "Mary Poppendieck", number: "39-23-6423122", id: 4 },
-];
+import { useEffect, useState } from "react";
+import axios from "axios";
 
 const SearchList = ({ onChange, searchValue }) => {
   return (
@@ -62,10 +56,27 @@ const Person = ({ name, number }) => {
 };
 
 const App = () => {
-  const [persons, setPersons] = useState(personsList);
+  const [persons, setPersons] = useState([]);
   const [name, setName] = useState("");
   const [number, setNumber] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [error, setError] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:3001/persons")
+      .then((response) => {
+        console.log(response);
+        setPersons(response.data);
+        setError(false);
+      })
+      .catch((error) => {
+        console.error(error);
+        setError(true);
+      })
+      .finally(() => setIsLoading(false));
+  }, []);
 
   const filteredPersons = persons.filter((person) =>
     person.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),
@@ -133,7 +144,13 @@ const App = () => {
 
       <h2>Numbers</h2>
       <div>
-        <PersonList persons={filteredPersons} />
+        {error ? (
+          <p>There's an error getting the data</p>
+        ) : isLoading ? (
+          <p>Loading...</p>
+        ) : (
+          <PersonList persons={filteredPersons} />
+        )}
       </div>
     </>
   );
