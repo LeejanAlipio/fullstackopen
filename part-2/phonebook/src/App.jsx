@@ -115,11 +115,9 @@ const App = () => {
       return;
     }
 
-    const nextId = Math.max(...persons.map((person) => person.id), 0) + 1;
-
     setPersons([
       ...persons,
-      { name: trimmedName, number: trimmedNumber, id: nextId },
+      { name: trimmedName, number: trimmedNumber, id: crypto.randomUUID() },
     ]);
     setName("");
     setNumber("");
