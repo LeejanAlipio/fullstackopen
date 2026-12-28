@@ -33,11 +33,19 @@ const PersonForm = ({
   );
 };
 
-const PersonList = ({ persons }) => {
+const PersonList = ({ persons, onDeletePerson }) => {
   return (
     <>
       {persons.length > 0 ? (
-        persons.map((person) => <Person key={person.id} {...person} />)
+        persons.map((person) => (
+          <Person
+            key={person.id}
+            name={person.name}
+            number={person.number}
+            id={person.id}
+            onDeletePerson={onDeletePerson}
+          />
+        ))
       ) : (
         <p>No such person exists.</p>
       )}
@@ -45,12 +53,13 @@ const PersonList = ({ persons }) => {
   );
 };
 
-const Person = ({ name, number }) => {
+const Person = ({ name, number, id, onDeletePerson }) => {
   return (
     <p>
       <strong>
         {name} : {number}
-      </strong>
+      </strong>{" "}
+      <button onClick={() => onDeletePerson(id)}>Delete</button>
     </p>
   );
 };
@@ -127,6 +136,12 @@ const App = () => {
       });
   };
 
+  const deletePerson = (id) => {
+    personService.deletePerson(id).then(() => {
+      setPersons(persons.filter((person) => person.id !== id));
+    });
+  };
+
   return (
     <>
       <h2>Phonebook</h2>
@@ -151,7 +166,7 @@ const App = () => {
         ) : isLoading ? (
           <p>Loading...</p>
         ) : (
-          <PersonList persons={filteredPersons} />
+          <PersonList persons={filteredPersons} onDeletePerson={deletePerson} />
         )}
       </div>
     </>
