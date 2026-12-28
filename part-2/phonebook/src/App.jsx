@@ -114,7 +114,32 @@ const App = () => {
     );
 
     if (nameAlreadyExist) {
-      alert(`${trimmedName} is already added to the phonebook`);
+      if (
+        confirm(
+          `${trimmedName} is already added to the phonebook. Do you want to replace the old number?`,
+        )
+      ) {
+        const newPersonInfo = persons.find(
+          (person) => person.name.toLowerCase() === trimmedName.toLowerCase(),
+        );
+
+        personService
+          .updatePersonInfo(newPersonInfo.id, {
+            ...newPersonInfo,
+            number: trimmedNumber,
+          })
+          .then((response) => {
+            console.log(response);
+            setPersons(
+              persons.map((person) =>
+                person.id === response.id ? response : person,
+              ),
+            );
+            setName("");
+            setNumber("");
+          })
+          .catch((error) => console.log(error));
+      }
       return;
     }
 
@@ -137,9 +162,13 @@ const App = () => {
   };
 
   const deletePerson = (id) => {
-    personService.deletePerson(id).then(() => {
-      setPersons(persons.filter((person) => person.id !== id));
-    });
+    const person = persons.find((person) => person.id === id);
+
+    if (confirm(`Do you want to delete ${person.name}?`)) {
+      personService.deletePerson(id).then(() => {
+        setPersons(persons.filter((person) => person.id !== id));
+      });
+    }
   };
 
   return (

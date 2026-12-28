@@ -13,8 +13,12 @@ const deletePerson = (id) => {
   return getData(axios.delete(`${BASE_URL}/${id}`));
 };
 
+const updatePersonInfo = (id, newInfoObj) => {
+  return getData(axios.put(`${BASE_URL}/${id}`, newInfoObj));
+}
+
 const getData = (request) => {
   return request.then((response) => response.data);
 };
 
-export default { getAllPerson, deletePerson, addPerson };
+export default { getAllPerson, deletePerson, addPerson, updatePersonInfo };
