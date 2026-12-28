@@ -129,7 +129,7 @@ const App = () => {
             number: trimmedNumber,
           })
           .then((response) => {
-            console.log(response);
+            console.log("Updated", response);
             setPersons(
               persons.map((person) =>
                 person.id === response.id ? response : person,
@@ -154,7 +154,7 @@ const App = () => {
         number: trimmedNumber,
       })
       .then((response) => {
-        console.log(response);
+        console.log("Added", response);
         setPersons(persons.concat(response));
         setName("");
         setNumber("");
@@ -165,7 +165,8 @@ const App = () => {
     const person = persons.find((person) => person.id === id);
 
     if (confirm(`Do you want to delete ${person.name}?`)) {
-      personService.deletePerson(id).then(() => {
+      personService.deletePerson(id).then((response) => {
+        console.log("Deleted", response);
         setPersons(persons.filter((person) => person.id !== id));
       });
     }
