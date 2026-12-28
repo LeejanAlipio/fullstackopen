@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import personService from "./services/persons";
 
 const SearchList = ({ onChange, searchValue }) => {
   return (
@@ -64,10 +64,10 @@ const App = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    axios
-      .get("http://localhost:3001/persons")
+    personService
+      .getAllPerson()
       .then((response) => {
-        setPersons(response.data);
+        setPersons(response);
         setError(false);
       })
       .catch((error) => {
@@ -114,16 +114,16 @@ const App = () => {
       return;
     }
 
-    axios
-      .post("http://localhost:3001/persons", {
+    personService
+      .addPerson({
         name: trimmedName,
         number: trimmedNumber,
       })
       .then((response) => {
         console.log(response);
-        setPersons(persons.concat(response.data));
-        setName('');
-        setNumber('');
+        setPersons(persons.concat(response));
+        setName("");
+        setNumber("");
       });
   };
 
