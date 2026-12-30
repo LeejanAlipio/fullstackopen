@@ -138,7 +138,12 @@ const App = () => {
             setName("");
             setNumber("");
           })
-          .catch((error) => console.log(error));
+          .catch((error) => {
+            console.log(error);
+            setPersons(
+              persons.filter((person) => person.id !== newPersonInfo.id),
+            );
+          });
       }
       return;
     }
@@ -158,6 +163,9 @@ const App = () => {
         setPersons(persons.concat(response));
         setName("");
         setNumber("");
+      })
+      .catch((error) => {
+        console.log(error);
       });
   };
 
@@ -165,10 +173,16 @@ const App = () => {
     const person = persons.find((person) => person.id === id);
 
     if (confirm(`Do you want to delete ${person.name}?`)) {
-      personService.deletePerson(id).then((response) => {
-        console.log("Deleted", response);
-        setPersons(persons.filter((person) => person.id !== id));
-      });
+      personService
+        .deletePerson(id)
+        .then((response) => {
+          console.log("Deleted", response);
+          setPersons(persons.filter((person) => person.id !== id));
+        })
+        .catch((error) => {
+          console.log(error);
+          setPersons(persons.filter((person) => person.id !== id));
+        });
     }
   };
 
