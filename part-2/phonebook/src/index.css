@@ -1,0 +1,12 @@
+.notification {
+  padding: 10px;
+  font-size: 20px;
+}
+
+.success {
+  border: 2px solid green;
+}
+
+.error {
+  border: 2px solid red;
+}

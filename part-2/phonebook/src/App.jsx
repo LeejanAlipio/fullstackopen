@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import personService from "./services/persons";
+import { Notification } from "./components/Notification";
 
 const SearchList = ({ onChange, searchValue }) => {
   return (
@@ -69,26 +70,34 @@ const App = () => {
   const [name, setName] = useState("");
   const [number, setNumber] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [error, setError] = useState(false);
+  const [notification, setNotification] = useState("");
+  const [success, setSuccess] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  const filteredPersons = persons.filter((person) =>
+    person.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),
+  );
+
+  const showNotification = (message, isSuccess = true) => {
+    setNotification(message);
+    setSuccess(isSuccess);
+
+    setTimeout(() => setNotification(null), 5000);
+  };
 
   useEffect(() => {
     personService
       .getAllPerson()
       .then((response) => {
+        setSuccess(true);
         setPersons(response);
-        setError(false);
       })
       .catch((error) => {
         console.error(error);
-        setError(true);
+        showNotification(`Fetching data failed. ${error}`, false);
       })
       .finally(() => setIsLoading(false));
   }, []);
-
-  const filteredPersons = persons.filter((person) =>
-    person.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),
-  );
 
   const addNewPerson = (e) => {
     e.preventDefault();
@@ -113,6 +122,11 @@ const App = () => {
       ({ number }) => number === trimmedNumber,
     );
 
+    if (numberAlreadyExist) {
+      alert(`${trimmedNumber} is already added to the phonebook`);
+      return;
+    }
+
     if (nameAlreadyExist) {
       if (
         confirm(
@@ -123,6 +137,8 @@ const App = () => {
           (person) => person.name.toLowerCase() === trimmedName.toLowerCase(),
         );
 
+        setIsLoading(true);
+
         personService
           .updatePersonInfo(newPersonInfo.id, {
             ...newPersonInfo,
@@ -130,6 +146,7 @@ const App = () => {
           })
           .then((response) => {
             console.log("Updated", response);
+            showNotification(`Updated ${newPersonInfo.name}'s number`);
             setPersons(
               persons.map((person) =>
                 person.id === response.id ? response : person,
@@ -140,18 +157,19 @@ const App = () => {
           })
           .catch((error) => {
             console.log(error);
-            setPersons(
-              persons.filter((person) => person.id !== newPersonInfo.id),
+            showNotification(
+              `Failed to update ${newPersonInfo.name}'s info. ${error}`,
+              false,
             );
+          })
+          .finally(() => {
+            setIsLoading(false);
           });
       }
       return;
     }
 
-    if (numberAlreadyExist) {
-      alert(`${trimmedNumber} is already added to the phonebook`);
-      return;
-    }
+    setIsLoading(true);
 
     personService
       .addPerson({
@@ -160,12 +178,17 @@ const App = () => {
       })
       .then((response) => {
         console.log("Added", response);
+        showNotification(`Added ${trimmedName} in phonebook.`);
         setPersons(persons.concat(response));
         setName("");
         setNumber("");
       })
       .catch((error) => {
         console.log(error);
+        showNotification(`Failed to add ${trimmedName}. ${error}`, false);
+      })
+      .finally(() => {
+        setIsLoading(false);
       });
   };
 
@@ -173,22 +196,28 @@ const App = () => {
     const person = persons.find((person) => person.id === id);
 
     if (confirm(`Do you want to delete ${person.name}?`)) {
+      setIsLoading(true);
+
       personService
         .deletePerson(id)
         .then((response) => {
           console.log("Deleted", response);
+          showNotification(`Deleted ${person.name}'s info.`);
           setPersons(persons.filter((person) => person.id !== id));
         })
         .catch((error) => {
           console.log(error);
+          showNotification(`Failed to delete ${person.name}. ${error}`, false);
           setPersons(persons.filter((person) => person.id !== id));
-        });
+        })
+        .finally(() => setIsLoading(false));
     }
   };
 
   return (
     <>
       <h2>Phonebook</h2>
+      <Notification message={notification} type={success} />
       <SearchList
         onChange={(e) => setSearchQuery(e.target.value)}
         searchValue={searchQuery}
@@ -205,9 +234,7 @@ const App = () => {
 
       <h2>Numbers</h2>
       <div>
-        {error ? (
-          <p>There's an error getting the data</p>
-        ) : isLoading ? (
+        {isLoading ? (
           <p>Loading...</p>
         ) : (
           <PersonList persons={filteredPersons} onDeletePerson={deletePerson} />
