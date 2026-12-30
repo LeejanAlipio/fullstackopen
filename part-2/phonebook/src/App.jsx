@@ -194,6 +194,8 @@ const App = () => {
   const deletePerson = (id) => {
     const person = persons.find((person) => person.id === id);
 
+    if (!person) return;
+
     if (confirm(`Do you want to delete ${person.name}?`)) {
       setIsLoading(true);
 
