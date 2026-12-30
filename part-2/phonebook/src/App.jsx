@@ -89,7 +89,6 @@ const App = () => {
     personService
       .getAllPerson()
       .then((response) => {
-        setSuccess(true);
         setPersons(response);
       })
       .catch((error) => {
@@ -122,12 +121,12 @@ const App = () => {
       ({ number }) => number === trimmedNumber,
     );
 
-    if (numberAlreadyExist) {
-      alert(`${trimmedNumber} is already added to the phonebook`);
-      return;
-    }
-
     if (nameAlreadyExist) {
+      if (numberAlreadyExist) {
+        alert(`${trimmedNumber} is already added to the phonebook`);
+        return;
+      }
+
       if (
         confirm(
           `${trimmedName} is already added to the phonebook. Do you want to replace the old number?`,
@@ -207,7 +206,10 @@ const App = () => {
         })
         .catch((error) => {
           console.log(error);
-          showNotification(`Failed to delete ${person.name}. ${error}`, false);
+          showNotification(
+            `${person.name} has already been deleted from the server. ${error}`,
+            false,
+          );
           setPersons(persons.filter((person) => person.id !== id));
         })
         .finally(() => setIsLoading(false));
